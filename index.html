@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Etymology Explorer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 { color: #667eea; margin-bottom: 10px; text-align: center; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 1.1em; }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover { background: #dee2e6; }
+        .tab.active { background: #667eea; color: white; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .stage {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 3px solid #667eea;
+        }
+        
+        .stage h2 { color: #667eea; margin-bottom: 20px; }
+        
+        .info-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h3 { color: #856404; margin-bottom: 10px; }
+        .info-box p { color: #856404; line-height: 1.8; margin-bottom: 10px; font-size: 1.05em; }
+        
+        .etymology-card {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: transform 0.2s;
+        }
+        
+        .etymology-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .etymology-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .root-box {
+            background: #e7f3ff;
+            border-left: 5px solid #2196F3;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .root-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #0d47a1;
+            margin-bottom: 5px;
+        }
+        
+        .root-meaning {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .examples-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .examples-list li {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .term {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .cloze-container {
+            background: #e7f3ff;
+            border: 2px solid #2196F3;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .cloze-text {
+            font-size: 1.15em;
+            line-height: 2;
+            color: #333;
+        }
+        
+        .blank {
+            display: inline-block;
+            min-width: 120px;
+            padding: 5px 10px;
+            margin: 0 5px;
+            border-bottom: 2px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: #667eea;
+            background: #f0f0f0;
+        }
+        
+        .blank:hover {
+            background: #e0e0e0;
+        }
+        
+        .blank.revealed {
+            color: #155724;
+            background: #d4edda;
+            border-radius: 5px;
+        }
+        
+        .qa-card {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .qa-card:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .question {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .q-icon {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+            margin-top: 0;
+        }
+        
+        .answer.revealed {
+            max-height: 500px;
+            margin-top: 15px;
+        }
+        
+        .answer-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .false-friend {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .physics-meaning {
+            color: #0d47a1;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .common-meaning {
+            color: #856404;
+            font-style: italic;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 10px 5px;
+        }
+        
+        button:hover { background: #5568d3; }
+        
+        .reveal-all {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .connection-box {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .connection-box h3 {
+            color: #155724;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Physics Etymology Explorer</h1>
+        <p class="subtitle">Uncovering the linguistic roots and meanings behind physics terminology</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('preamble')">Preamble: Why Etymology?</button>
+            <button class="tab" onclick="showTab('falsefriends')">False Friends</button>
+            <button class="tab" onclick="showTab('roots')">Common Roots</button>
+            <button class="tab" onclick="showTab('cloze')">Cloze Activities</button>
+            <button class="tab" onclick="showTab('qa')">Q&A Challenge</button>
+        </div>
+        
+        <!-- PREAMBLE TAB -->
+        <div id="preamble" class="tab-content active">
+            <div class="stage">
+                <h2>🌍 The Power of Etymology in Physics</h2>
+                
+                <div class="info-box">
+                    <h3>What is Etymology?</h3>
+                    <p><strong>Etymology</strong> is the study of the origin and historical development of words.</p>
+                    <p>In physics, understanding where terms come from helps us:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li style="margin: 8px 0;">💡 <strong>Remember concepts</strong> - Words encode meaning!</li>
+                        <li style="margin: 8px 0;">🔗 <strong>Connect ideas</strong> - Similar roots reveal relationships</li>
+                        <li style="margin: 8px 0;">🌐 <strong>Appreciate history</strong> - Science is built on ancient wisdom</li>
+                        <li style="margin: 8px 0;">⚠️ <strong>Avoid confusion</strong> - Distinguish technical from everyday meanings</li>
+                    </ul>
+                </div>
+                
+                <div class="connection-box">
+                    <h3>Example: The "Electro-" Family</h3>
+                    <p style="color: #155724; line-height: 1.8;"><strong>Greek root:</strong> <em>ēlektron</em> (ἤλεκτρον) = "amber"</p>
+                    <p style="color: #155724; line-height: 1.8;">Ancient Greeks noticed that rubbing amber produced static electricity. This gave birth to:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px; color: #155724;">
+                        <li style="margin: 8px 0;"><span class="highlight">Electron</span> - The particle carrying negative charge</li>
+                        <li style="margin: 8px 0;"><span class="highlight">Electricity</span> - The flow of electric charge</li>
+                        <li style="margin: 8px 0;"><span class="highlight">Electromagnetism</span> - The unified theory of electric and magnetic forces</li>
+                        <li style="margin: 8px 0;"><span class="highlight">Electrolysis</span> - Using electricity to drive chemical reactions</li>
+                    </ul>
+                    <p style="color: #155724; margin-top: 15px; font-weight: bold;">One ancient observation → An entire branch of physics!</p>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>⚠️ The Challenge: "False Friends"</h2>
+                
+                <div class="info-box" style="background: #f8d7da; border-color: #dc3545;">
+                    <h3 style="color: #721c24;">Linguistic Trap!</h3>
+                    <p style="color: #721c24;"><strong>"False friends"</strong> are words that look or sound similar but have different meanings in different contexts.</p>
+                    <p style="color: #721c24;">In physics, many everyday words take on <strong>precise technical meanings</strong> that differ from common usage.</p>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Classic Example: "Weight" vs "Mass"</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Physics: Weight = gravitational force on an object (measured in Newtons)</div>
+                        <div class="common-meaning">🗣️ Everyday: "Weight" often means mass (measured in kg)</div>
+                    </div>
+                    <p style="margin-top: 15px; color: #666;"><strong>Result:</strong> Confusion when someone says "I weigh 70 kg" - technically incorrect in physics (should be "my mass is 70 kg"), but perfectly normal in everyday speech!</p>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Another Example: "Current"</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Physics: Electric current = flow of electric charge (Amperes)</div>
+                        <div class="common-meaning">🗣️ Everyday: Current = present time, or water flow</div>
+                    </div>
+                    <p style="margin-top: 15px; color: #666;"><strong>Latin origin:</strong> <em>currere</em> = "to run" → anything that flows!</p>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>🏛️ Ancient Wisdom in Modern Physics</h2>
+                
+                <div class="info-box" style="background: #e7f3ff; border-color: #2196F3;">
+                    <h3 style="color: #0d47a1;">Greek and Latin Foundations</h3>
+                    <p style="color: #0d47a1;">Physics terminology draws heavily from <strong>Greek</strong> and <strong>Latin</strong>:</p>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Thermo- (θερμός)</div>
+                    <div class="root-meaning">Greek: "hot, warm"</div>
+                    <p style="margin-top: 10px;">Why Greek? Ancient philosophers like <strong>Heraclitus</strong> studied heat and change. When modern scientists developed theories about heat and energy, they honored this heritage by using Greek roots.</p>
+                    <p style="margin-top: 10px; color: #0d47a1;"><strong>Result:</strong> Thermodynamics, thermal, thermometer, thermostat...</p>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Nucleus (Latin)</div>
+                    <div class="root-meaning">Latin: "kernel, core"</div>
+                    <p style="margin-top: 10px;">From the Latin word for the <strong>inner kernel</strong> of a nut. When scientists discovered the atomic core in 1911, they needed a name that conveyed "central thing" - nucleus was perfect!</p>
+                    <p style="margin-top: 10px; color: #0d47a1;"><strong>Result:</strong> Nucleus, nucleon, nuclide, neutron, neutrino...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FALSE FRIENDS TAB -->
+        <div id="falsefriends" class="tab-content">
+            <div class="stage">
+                <h2>⚠️ False Friends in Physics</h2>
+                
+                <div class="etymology-card">
+                    <h3>Radiation</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Electromagnetic Radiation: Radio waves, light, X-rays, gamma rays</div>
+                    </div>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Nuclear Radiation: Particles (α, β) or photons (γ) from radioactive decay</div>
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Root:</strong> Latin <em>radiare</em> = "to emit rays"</p>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Charge</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Electric Charge: Property causing electromagnetic force (measured in Coulombs)</div>
+                        <div class="common-meaning">🗣️ Charged battery: Full of stored energy</div>
+                        <div class="common-meaning">🗣️ Charge!: Military attack command</div>
+                    </div>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Field</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Physical Field: Space where measurable quantities exist at every point (E-field, B-field)</div>
+                        <div class="physics-meaning">⚛️ Quantum Field: Mathematical construct describing particles as field excitations</div>
+                        <div class="common-meaning">🗣️ Field: Open land for agriculture or sports</div>
+                    </div>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Flavor</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Quark Flavor: Quantum property distinguishing quark types (up, down, strange, charm, top, bottom)</div>
+                        <div class="common-meaning">🗣️ Flavor: Taste of food</div>
+                    </div>
+                    <p style="margin-top: 15px; color: #666;">Physicists chose "flavor" whimsically - they needed a word for quark variety and picked something fun!</p>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Flux</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Magnetic Flux: Total magnetic field passing through a surface (Webers)</div>
+                        <div class="common-meaning">🗣️ In flux: Constantly changing or uncertain</div>
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Root:</strong> Latin <em>fluxus</em> = "flow"</p>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Specific</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Specific Heat Capacity: Heat per unit mass per degree (J kg⁻¹ K⁻¹)</div>
+                        <div class="common-meaning">🗣️ Specific: Clearly defined or identified</div>
+                    </div>
+                    <p style="margin-top: 15px;">In physics, "specific" means <strong>"per unit mass"</strong> - a normalized quantity!</p>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Quantum</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Physics: Smallest discrete packet of a physical property</div>
+                        <div class="common-meaning">🗣️ Everyday: Often misused to mean "very small" or "mysterious"</div>
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Root:</strong> Latin <em>quantus</em> = "how much" → discrete amount!</p>
+                </div>
+                
+                <div class="etymology-card">
+                    <h3>Resonance</h3>
+                    <div class="false-friend">
+                        <div class="physics-meaning">⚛️ Physics: System oscillating at natural frequency when driven by external force</div>
+                        <div class="common-meaning">🗣️ Everyday: Deep emotional response or echoing sound</div>
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Root:</strong> Latin <em>resonare</em> = "to resound"</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ROOTS TAB -->
+        <div id="roots" class="tab-content">
+            <div class="stage">
+                <h2>🌳 Common Etymology Roots</h2>
+                
+                <div class="root-box">
+                    <div class="root-name">Electro- (ἤλεκτρον)</div>
+                    <div class="root-meaning">Greek: "amber" - ancient Greeks observed static from rubbed amber</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Electron:</span> Negatively charged subatomic particle</li>
+                        <li><span class="term">Electromagnetism:</span> Unified theory of electric and magnetic forces</li>
+                        <li><span class="term">Electrolysis:</span> Chemical reaction driven by electric current</li>
+                        <li><span class="term">Electrostatic:</span> Relating to stationary electric charges</li>
+                    </ul>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Thermo- (θερμός)</div>
+                    <div class="root-meaning">Greek: "hot, warm"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Thermodynamics:</span> Study of heat and energy transformations</li>
+                        <li><span class="term">Thermal:</span> Related to heat</li>
+                        <li><span class="term">Thermometer:</span> Device measuring temperature</li>
+                        <li><span class="term">Thermostat:</span> Device maintaining constant temperature</li>
+                    </ul>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Hydro- (ὕδωρ)</div>
+                    <div class="root-meaning">Greek: "water"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Hydrogen:</span> "Water-forming" element (H)</li>
+                        <li><span class="term">Hydrodynamics:</span> Study of moving fluids</li>
+                        <li><span class="term">Hydrostatic:</span> Relating to fluid pressure at rest</li>
+                        <li><span class="term">Hydroelectric:</span> Electricity generated from water power</li>
+                    </ul>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Geo- (γῆ)</div>
+                    <div class="root-meaning">Greek: "earth, land"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Geology:</span> Study of Earth's structure and materials</li>
+                        <li><span class="term">Geothermal:</span> Heat from Earth's interior</li>
+                        <li><span class="term">Geodesy:</span> Science of measuring Earth's shape</li>
+                        <li><span class="term">Geocentric:</span> Earth-centered model</li>
+                    </ul>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Nucleus / Nuc-</div>
+                    <div class="root-meaning">Latin: "kernel, core, inner part"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Nucleus:</span> Core of atom containing protons and neutrons</li>
+                        <li><span class="term">Nucleon:</span> Particle in nucleus (proton or neutron)</li>
+                        <li><span class="term">Nuclide:</span> Specific nuclear species (defined by Z and N)</li>
+                        <li><span class="term">Neutron:</span> Electrically neutral nucleon</li>
+                        <li><span class="term">Neutrino:</span> Nearly massless neutral particle</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>⚛️ Particle Physics Roots</h2>
+                
+                <div class="root-box">
+                    <div class="root-name">Hadro- (ἁδρός)</div>
+                    <div class="root-meaning">Greek: "bulky, thick, heavy"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Hadrons:</span> Composite particles experiencing strong nuclear force (protons, neutrons, mesons)</li>
+                    </ul>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Lepto- (λεπτός)</div>
+                    <div class="root-meaning">Greek: "thin, light, small"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Leptons:</span> Elementary particles NOT experiencing strong force (electrons, muons, neutrinos)</li>
+                    </ul>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Meso- (μέσος)</div>
+                    <div class="root-meaning">Greek: "middle, intermediate"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Mesons:</span> Composite particles with mass between electrons and protons (pions, kaons)</li>
+                    </ul>
+                </div>
+                
+                <div class="root-box">
+                    <div class="root-name">Baryo- (βαρύς)</div>
+                    <div class="root-meaning">Greek: "heavy, weighty"</div>
+                    <ul class="examples-list">
+                        <li><span class="term">Baryons:</span> Heavy composite particles made of three quarks (protons, neutrons)</li>
+                        <li><strong>Note:</strong> All normal matter is made of baryons!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CLOZE TAB -->
+        <div id="cloze" class="tab-content">
+            <div class="stage">
+                <h2>📝 Cloze Activity 1: Root Meanings</h2>
+                
+                <div class="cloze-container">
+                    <p class="cloze-text">
+                        The Greek root <span class="blank" onclick="reveal(this)" data-answer="thermo">thermo</span> means "hot" and appears in words like thermodynamics and thermometer.
+                        The root <span class="blank" onclick="reveal(this)" data-answer="hydro">hydro</span> comes from the Greek word for <span class="blank" onclick="reveal(this)" data-answer="water">water</span>, 
+                        which is why <span class="blank" onclick="reveal(this)" data-answer="hydrogen">hydrogen</span> means "water-forming". 
+                        The Latin word <span class="blank" onclick="reveal(this)" data-answer="nucleus">nucleus</span> means "kernel" or "core", 
+                        giving us terms like nucleon and <span class="blank" onclick="reveal(this)" data-answer="neutron">neutron</span>.
+                    </p>
+                    <div class="reveal-all">
+                        <button onclick="revealAllBlanks('cloze1')">Reveal All</button>
+                        <button onclick="resetBlanks('cloze1')">Reset</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>📝 Cloze Activity 2: Particle Physics</h2>
+                
+                <div class="cloze-container">
+                    <p class="cloze-text">
+                        Particles that experience the strong nuclear force are called <span class="blank" onclick="reveal(this)" data-answer="hadrons">hadrons</span>, 
+                        from the Greek word meaning <span class="blank" onclick="reveal(this)" data-answer="heavy">heavy</span> or bulky.
+                        In contrast, <span class="blank" onclick="reveal(this)" data-answer="leptons">leptons</span> come from the Greek for "light" or "thin" 
+                        and do NOT experience the strong force. Examples include <span class="blank" onclick="reveal(this)" data-answer="electrons">electrons</span> and neutrinos.
+                        <span class="blank" onclick="reveal(this)" data-answer="Baryons">Baryons</span> are heavy particles made of three <span class="blank" onclick="reveal(this)" data-answer="quarks">quarks</span>, 
+                        while <span class="blank" onclick="reveal(this)" data-answer="mesons">mesons</span> are intermediate-mass particles.
+                    </p>
+                    <div class="reveal-all">
+                        <button onclick="revealAllBlanks('cloze2')">Reveal All</button>
+                        <button onclick="resetBlanks('cloze2')">Reset</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>📝 Cloze Activity 3: False Friends</h2>
+                
+                <div class="cloze-container">
+                    <p class="cloze-text">
+                        In everyday language, "weight" often refers to <span class="blank" onclick="reveal(this)" data-answer="mass">mass</span>, 
+                        but in physics, weight specifically means the <span class="blank" onclick="reveal(this)" data-answer="gravitational">gravitational</span> force on an object.
+                        Similarly, a <span class="blank" onclick="reveal(this)" data-answer="quantum">quantum</span> is not just anything small, but the smallest 
+                        <span class="blank" onclick="reveal(this)" data-answer="discrete">discrete</span> packet of a physical property.
+                        <span class="blank" onclick="reveal(this)" data-answer="Flux">Flux</span> in physics means the total field passing through a surface, 
+                        different from its common meaning of "constant <span class="blank" onclick="reveal(this)" data-answer="change">change</span>".
+                    </p>
+                    <div class="reveal-all">
+                        <button onclick="revealAllBlanks('cloze3')">Reveal All</button>
+                        <button onclick="resetBlanks('cloze3')">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Q&A TAB -->
+        <div id="qa" class="tab-content">
+            <div class="stage">
+                <h2>❓ Q&A Challenge: Click to Reveal Answers</h2>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q1</div>
+                        <div>What does the Greek root "electro-" originally mean, and why?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> "Electro-" comes from the Greek word <em>ēlektron</em> (ἤλεκτρον) meaning "amber". 
+                            Ancient Greeks discovered that rubbing amber produced static electricity. When scientists later studied electric phenomena, 
+                            they honored this discovery by using the Greek word for amber as the root for all electrical terms.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q2</div>
+                        <div>Why is hydrogen called "hydrogen"?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> "Hydrogen" comes from Greek <em>hydro</em> (water) + <em>gen</em> (forming/creating). 
+                            It literally means "water-forming" because when hydrogen burns in oxygen, it produces water (H₂O). 
+                            The name was given by French chemist Lavoisier in 1783.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q3</div>
+                        <div>What's the difference between "weight" in physics vs everyday usage?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> In physics, <strong>weight</strong> is the gravitational force acting on an object (measured in Newtons: N). 
+                            In everyday usage, people often say "weight" when they mean <strong>mass</strong> (measured in kilograms: kg). 
+                            So "I weigh 70 kg" is technically incorrect in physics terms - it should be "my mass is 70 kg" or "my weight is ~690 N".
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q4</div>
+                        <div>What does "nucleus" mean and how does it relate to neutrons?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> "Nucleus" comes from Latin meaning "kernel" or "core" (like the inner part of a nut). 
+                            It perfectly describes the atomic core. From this root we get:
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li><strong>Nucleon:</strong> Particles in the nucleus (protons/neutrons)</li>
+                                <li><strong>Neutron:</strong> Neutral particle in the nucleus</li>
+                                <li><strong>Neutrino:</strong> Nearly massless neutral particle</li>
+                                <li><strong>Nuclide:</strong> A specific nuclear species</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q5</div>
+                        <div>What does "specific" mean in physics terms like "specific heat capacity"?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> In physics, "specific" means <strong>"per unit mass"</strong> - it's a normalized quantity. 
+                            So "specific heat capacity" means the heat capacity divided by mass, giving units of J kg⁻¹ K⁻¹. 
+                            This differs from everyday usage where "specific" just means "clearly defined".
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q6</div>
+                        <div>What's the etymology of "hadron" and "lepton"?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> Both come from Greek:
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li><strong>Hadron</strong> from <em>hadros</em> (ἁδρός) = "bulky, thick, heavy" → particles experiencing strong force</li>
+                                <li><strong>Lepton</strong> from <em>leptos</em> (λεπτός) = "thin, light, small" → particles NOT experiencing strong force</li>
+                            </ul>
+                            These names reflect a fundamental distinction in particle physics based on how particles interact!
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q7</div>
+                        <div>Why do quarks have "flavors"?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> The term "flavor" for quark types (up, down, strange, charm, top, bottom) was chosen <strong>whimsically</strong> by physicists! 
+                            They needed a word to distinguish different types of quarks, and "flavor" seemed fun and memorable. 
+                            It has nothing to do with actual taste - it's just a quantum property label. 
+                            This is an example of physicists injecting humor into technical terminology!
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qa-card" onclick="toggleAnswer(this)">
+                    <div class="question">
+                        <div class="q-icon">Q8</div>
+                        <div>What's the root of "thermodynamics" and what does it literally mean?</div>
+                    </div>
+                    <div class="answer">
+                        <div class="answer-content">
+                            <strong>Answer:</strong> "Thermodynamics" combines two Greek roots:
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li><strong>Thermo</strong> (θερμός) = "hot, warm"</li>
+                                <li><strong>Dynamics</strong> (δύναμις) = "power, force"</li>
+                            </ul>
+                            Literally: <strong>"the power/force of heat"</strong> - the study of how heat and energy transform and do work. 
+                            This perfectly captures what the field is about!
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="reveal-all">
+                <button onclick="revealAllQA()">Reveal All Answers</button>
+                <button onclick="hideAllQA()">Hide All Answers</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(name) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function reveal(element) {
+            if (element.classList.contains('revealed')) return;
+            
+            const answer = element.dataset.answer;
+            element.textContent = answer;
+            element.classList.add('revealed');
+        }
+        
+        function revealAllBlanks(section) {
+            document.querySelectorAll('.blank').forEach(blank => {
+                if (!blank.classList.contains('revealed')) {
+                    reveal(blank);
+                }
+            });
+        }
+        
+        function resetBlanks(section) {
+            document.querySelectorAll('.blank').forEach(blank => {
+                blank.classList.remove('revealed');
+                const answer = blank.dataset.answer;
+                blank.textContent = '_'.repeat(Math.min(answer.length, 15));
+            });
+        }
+        
+        // Initialize blanks on load
+        document.addEventListener('DOMContentLoaded', () => {
+            resetBlanks();
+        });
+        
+        function toggleAnswer(card) {
+            const answer = card.querySelector('.answer');
+            answer.classList.toggle('revealed');
+        }
+        
+        function revealAllQA() {
+            document.querySelectorAll('.answer').forEach(answer => {
+                answer.classList.add('revealed');
+            });
+        }
+        
+        function hideAllQA() {
+            document.querySelectorAll('.answer').forEach(answer => {
+                answer.classList.remove('revealed');
+            });
+        }
+    </script>
+</body>
+</html>
